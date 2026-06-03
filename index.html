@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juvenal & Isaura: O Jogo do Amor e da Dificuldade</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0c10;
+            color: #c5c6c7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background: #1f2833;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            border-left: 1px solid #333;
+            border-right: 1px solid #333;
+        }
+
+        /* Estados das Telas */
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Tela de Capa (Estilo Revista) */
+        #cover-screen {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(11, 12, 16, 0.95)), url('1000108850.jpg') no-repeat center center;
+            background-size: cover;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            color: #ff4757;
+            text-transform: uppercase;
+            font-weight: 900;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.9);
+            margin-top: 20px;
+            letter-spacing: 2px;
+        }
+
+        .game-subtitle {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-top: 10px;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.8);
+            font-style: italic;
+        }
+
+        .start-btn {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        .start-btn:hover {
+            background-color: #ff6b81;
+            transform: scale(1.05);
+        }
+
+        /* Interface Principal do Jogo */
+        #game-screen {
+            justify-content: space-between;
+        }
+
+        .header-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ff4757;
+        }
+
+        .level-badge {
+            color: #ff4757;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .phase-title {
+            font-size: 0.9rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        .story-box {
+            background: rgba(0,0,0,0.4);
+            border-radius: 12px;
+            padding: 20px;
+            flex: 1;
+            margin-bottom: 20px;
+            overflow-y: auto;
+            border-left: 4px solid #ff4757;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .story-text {
+            line-height: 1.6;
+            font-size: 1.05rem;
+            color: #e0e0e0;
+        }
+
+        .difficulty-alert {
+            color: #ffa502;
+            font-weight: bold;
+            font-size: 0.95rem;
+            background: rgba(255, 165, 2, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border-left: 3px solid #ffa502;
+        }
+
+        /* Status dos Personagens */
+        .status-container {
+            background: #111;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .character-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-mini {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #ff4757;
+            object-fit: cover;
+            background-color: #333;
+        }
+
+        .status-info {
+            flex: 1;
+        }
+
+        .status-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .bar-bg {
+            background: #333;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.4s ease, background-color 0.4s;
+        }
+
+        .isaura-fill { background-color: #ff4757; }
+        .juvenal-fill { background-color: #2ed573; }
+
+        /* Botões de Ação */
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            background: #2f3542;
+            color: white;
+            border: 1px solid #57606f;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .choice-btn:hover {
+            background: #ff4757;
+            border-color: #ff4757;
+            transform: translateY(-2px);
+        }
+
+        /* Tela de Fim de Jogo */
+        #end-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: #000;
+        }
+
+        .end-title {
+            font-size: 2.2rem;
+            color: #ff4757;
+            margin-bottom: 15px;
+        }
+
+        .end-desc {
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #a4b0be;
+        }
+
+        .restart-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <div id="cover-screen" class="screen active">
+            <div>
+                <h1 class="game-title">O Jogo do Amor<br>& da Dificuldade</h1>
+                <p class="game-subtitle">Juvenal & Isaura: Uma saga de superação impossível</p>
+            </div>
+            <button class="start-btn" onclick="startGame()">Iniciar Jornada</button>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div class="header-stats">
+                <div class="level-badge" id="level-display">Nível 1 / 1000</div>
+                <div class="phase-title" id="phase-display">O Início do Fim</div>
+            </div>
+
+            <div class="story-box">
+                <p class="story-text" id="story-text">Carregando história...</p>
+                <div class="difficulty-alert" id="difficulty-alert">Aviso: O peso da realidade começa a cansar o casal.</div>
+            </div>
+
+            <div class="status-container">
+                <div class="character-status">
+                    <img src="1000108850.jpg" alt="Isaura" class="avatar-mini" style="object-position: right center;">
+                    <div class="status-info">
+                        <div class="status-label">
+                            <span>Vida de Isaura</span>
+                            <span id="isaura-val">100%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill isaura-fill" id="isaura-bar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="character-status">
+                    <img src="1000108850.jpg" alt="Juvenal" class="avatar-mini" style="object-position: left center;">
+                    <div class="status-info">
+                        <div class="status-label">
+                            <span>Paciência de Juvenal</span>
+                            <span id="juvenal-val">100%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill juvenal-fill" id="juvenal-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="choices-container" id="choices-box"></div>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h2 class="end-title" id="end-title">Fim da Linha</h2>
+            <p class="end-desc" id="end-desc">Infelizmente as dificuldades foram maiores que o amor de Juvenal e Isaura.</p>
+            <button class="restart-btn" onclick="restartGame()">Tentar Novamente</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Variáveis de Estado do Jogo
+        let currentLevel = 1;
+        let isauraLife = 100;
+        let juvenalPatience = 100;
+
+        // Matriz Narrativa Procedural para os 1000 Níveis
+        const narrativeThemes = [
+            { phase: "O Início do Fim", crisis: "falta de comunicação", action: "conversar sinceramente" },
+            { phase: "A Tempestade na Praia", crisis: "crise financeira inesperada", action: "trabalhar em dobro" },
+            { phase: "O Labirinto das Lembranças", crisis: "fofocas e desconfiança de terceiros", action: "ignorar os boatos exteriores" },
+            { phase: "A Rotina Esmagadora", crisis: "completa falta de tempo juntos", action: "planejar um momento a dois" },
+            { phase: "A Distância Emocional", crisis: "planos de vida divergentes", action: "ceder e buscar um meio termo" }
+        ];
+
+        function changeScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            currentLevel = 1;
+            isauraLife = 100;
+            juvenalPatience = 100;
+            updateUI();
+            changeScreen('game-screen');
+        }
+
+        function updateUI() {
+            let themeIndex = Math.floor((currentLevel - 1) / 200) % narrativeThemes.length;
+            let currentTheme = narrativeThemes[themeIndex];
+
+            document.getElementById('level-display').innerText = `Nível ${currentLevel} / 1000`;
+            document.getElementById('phase-display').innerText = currentTheme.phase;
+
+            if (currentLevel === 1000) {
+                document.getElementById('story-text').innerText = "Nível Final. Juvenal e Isaura olham para trás e veem uma montanha de mil problemas acumulados. A última barreira parece indestrutível. É o teste definitivo.";
+                document.getElementById('difficulty-alert').innerText = "Nível Máximo de Dificuldade Crítica.";
+            } else {
+                document.getElementById('story-text').innerText = `No nível ${currentLevel}, o casal enfrenta uma severa ${currentTheme.crisis}. O desgaste acumulado ao longo da jornada torna cada pequeno passo um peso insuportável sobre os ombros de Isaura e Juvenal.`;
+                document.getElementById('difficulty-alert').innerText = `Dificuldade: Nível de atrito aumentado em ${Math.floor(currentLevel/10)}%.`;
+            }
+
+            document.getElementById('isaura-bar').style.width = `${isauraLife}%`;
+            document.getElementById('isaura-val').innerText = `${isauraLife}%`;
+            document.getElementById('juvenal-bar').style.width = `${juvenalPatience}%`;
+            document.getElementById('juvenal-val').innerText = `${juvenalPatience}%`;
+
+            const choicesBox = document.getElementById('choices-box');
+            choicesBox.innerHTML = '';
+
+            if (currentLevel < 1000) {
+                let btn1 = document.createElement('button');
+                btn1.className = 'choice-btn';
+                btn1.innerText = `Tentar ${currentTheme.action} (Gasta energia)`;
+                btn1.onclick = () => chooseOption(true, currentTheme);
+
+                let btn2 = document.createElement('button');
+                btn2.className = 'choice-btn';
+                btn2.innerText = `Ceder à pressão do momento`;
+                btn2.onclick = () => chooseOption(false, currentTheme);
+
+                choicesBox.appendChild(btn1);
+                choicesBox.appendChild(btn2);
+            } else {
+                let btnFinal = document.createElement('button');
+                btnFinal.className = 'choice-btn';
+                btnFinal.innerText = "Tentar o último abraço contra o destino";
+                btnFinal.onclick = () => triggerEnding(true);
+
+                let btnFinalFail = document.createElement('button');
+                btnFinalFail.className = 'choice-btn';
+                btnFinalFail.innerText = "Aceitar que não conseguem superar";
+                btnFinalFail.onclick = () => triggerEnding(false);
+
+                choicesBox.appendChild(btnFinal);
+                choicesBox.appendChild(btnFinalFail);
+            }
+        }
+
+        function chooseOption(isStruggling, theme) {
+            if (isStruggling) {
+                let drain = 1 + Math.floor(currentLevel / 150);
+                isauraLife -= drain;
+                juvenalPatience -= (drain + 1);
+
+                if (isauraLife <= 0 || juvenalPatience <= 0) {
+                    triggerEnding(false);
+                } else {
+                    currentLevel += Math.floor(Math.random() * 5) + 3; 
+                    if (currentLevel > 1000) currentLevel = 1000;
+                    updateUI();
+                }
+            } else {
+                triggerEnding(false);
+            }
+        }
+
+        function triggerEnding(isPerfectRun) {
+            changeScreen('end-screen');
+            const title = document.getElementById('end-title');
+            const desc = document.getElementById('end-desc');
+
+            if (!isPerfectRun) {
+                title.innerText = "Dificuldade Insuperável";
+                desc.innerText = `Isaura e Juvenal lutaram bravamente até o nível ${currentLevel}. Porém, diante de tantas barreiras e desgaste emocional, eles acabaram sucumbindo ao peso dos problemas. O amor não conseguiu resistir às tragédias cotidianas da vida real.`;
+            } else {
+                title.innerText = "O Trágico Fim do Milésimo Nível";
+                desc.innerText = "Após passar por exatamente 1.000 níveis de tormento, crises e barreiras, Isaura e Juvenal percebem que mesmo o amor mais forte do mundo tem limites impostos pelo destino. Eles se abraçam uma última vez, aceitando com melancolia que algumas dificuldades são maiores que a própria vida.";
+            }
+        }
+
+        function restartGame() {
+            changeScreen('cover-screen');
+        }
+    </script>
+</body>
+</html>
